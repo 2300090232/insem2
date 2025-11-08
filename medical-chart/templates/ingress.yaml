@@ -1,0 +1,36 @@
+{{- if or .Values.frontend.ingress.enabled .Values.backend.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "medical.name" . }}-ingress
+  annotations:
+    {{- range $k, $v := .Values.ingress.annotations }}
+    {{ $k }}: "{{ $v }}"
+    {{- end }}
+spec:
+  ingressClassName: {{ default "nginx" .Values.ingress.className }}
+  rules:
+    - host: {{ .Values.global.domain }}
+      http:
+        paths:
+          - path: {{ .Values.backend.ingress.path }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "medical.name" . }}-backend
+                port:
+                  number: 80
+          - path: {{ .Values.frontend.ingress.path }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "medical.name" . }}-frontend
+                port:
+                  number: 80
+  {{- if .Values.ingress.tls.enabled }}
+  tls:
+    - hosts:
+        - {{ .Values.global.domain }}
+      secretName: {{ .Values.ingress.tls.secretName }}
+  {{- end }}
+{{- end }}

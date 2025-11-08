@@ -1,0 +1,41 @@
+global:
+  domain: "medical.local"  # change to your domain, or use nip.io
+
+imagePullSecrets: []
+
+frontend:
+  replicaCount: 1
+  image:
+    repository: "YOUR_REGISTRY/medapp-frontend"
+    tag: "1.0"
+    pullPolicy: IfNotPresent
+  containerPort: 80
+  ingress:
+    enabled: true
+    path: /
+    host: "{{ .Values.global.domain }}"
+
+backend:
+  replicaCount: 1
+  image:
+    repository: "YOUR_REGISTRY/medapp-backend"
+    tag: "1.0"
+    pullPolicy: IfNotPresent
+  containerPort: 8000
+  env:
+    - name: API_ENV
+      value: "production"
+  ingress:
+    path: /api
+    host: "{{ .Values.global.domain }}"
+
+ingress:
+  className: "nginx"
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+  tls:
+    enabled: false
+    secretName: "medical-tls"
+
+hpa:
+  enabled: false

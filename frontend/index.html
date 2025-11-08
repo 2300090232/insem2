@@ -1,0 +1,65 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Medical Appointment Demo</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: Arial, sans-serif; padding: 2rem; max-width: 800px; margin: auto; }
+    input, button { padding: .5rem; margin: .25rem 0; width: 100%; box-sizing: border-box; }
+    .appt { border: 1px solid #ddd; padding: .5rem; margin: .5rem 0; border-radius: 6px;}
+  </style>
+</head>
+<body>
+  <h1>Medical Appointment Demo</h1>
+  <div>
+    <label>Patient name</label>
+    <input id="patient" placeholder="e.g. Alice" />
+    <label>Doctor</label>
+    <input id="doctor" placeholder="e.g. Dr. Smith" />
+    <label>Time (ISO)</label>
+    <input id="time" placeholder="2025-11-10T10:30:00" />
+    <label>Notes</label>
+    <input id="notes" placeholder="Optional notes" />
+    <button id="create">Create appointment</button>
+  </div>
+
+  <h2>Appointments</h2>
+  <div id="list"></div>
+
+<script>
+const API = (window.API_BASE || '') + '/api';
+
+async function fetchList(){
+  const res = await fetch(API + '/appointments');
+  const data = await res.json();
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  if(!data.length) list.innerHTML = '<p>No appointments</p>';
+  data.forEach(a => {
+    const el = document.createElement('div');
+    el.className = 'appt';
+    el.innerHTML = '<strong>' + a.patient_name + '</strong> with <em>' + a.doctor + '</em><br/>' + new Date(a.time).toLocaleString() + '<br/>' + (a.notes||'');
+    list.appendChild(el);
+  });
+}
+
+document.getElementById('create').onclick = async () => {
+  const patient = document.getElementById('patient').value;
+  const doctor = document.getElementById('doctor').value;
+  const time = document.getElementById('time').value;
+  const notes = document.getElementById('notes').value;
+  if(!patient||!doctor||!time){ alert('fill required'); return; }
+  const id = Math.floor(Math.random()*1000000);
+  await fetch(API + '/appointments', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({id, patient_name: patient, doctor, time, notes})
+  });
+  fetchList();
+}
+
+fetchList();
+</script>
+</body>
+</html>
